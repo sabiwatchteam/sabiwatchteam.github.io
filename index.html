@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SabiWatch</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#060810;--bg2:#0b0e1c;--bg3:#111428;--gold:#f0a500;--gold2:#e05c00;--teal:#00d4b8;--white:#eef2ff;--grey:#8892b0;--dim:#3a4060;--border:rgba(255,255,255,.09);--surface:rgba(255,255,255,.05);--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:Outfit,sans-serif;overflow-x:hidden}
+#nav{position:fixed;top:0;left:0;right:0;z-index:500;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;background:linear-gradient(180deg,rgba(6,8,16,.97),rgba(6,8,16,.5));backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.logo-name{font-family:"Bebas Neue",sans-serif;font-size:1.55rem;letter-spacing:.07em;background:linear-gradient(135deg,#fff 0%,var(--gold) 45%,var(--teal) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-pill{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;font-size:.63rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.pg{display:none;min-height:100vh;padding-top:58px}.pg.on{display:block}
+#pg-home{background:var(--bg)}
+.hero{position:relative;height:88vh;min-height:520px;max-height:720px;display:flex;align-items:flex-end;overflow:hidden;cursor:pointer}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 20%;filter:brightness(.45) saturate(1.3);transition:opacity .5s}
+.hero-right{position:absolute;right:0;top:0;bottom:0;width:55%;overflow:hidden;z-index:1}
+.hero-right img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.hero-right::before{content:"";position:absolute;left:0;top:0;bottom:0;width:65%;background:linear-gradient(90deg,var(--bg),transparent);z-index:2}
+.hero-right::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(0deg,var(--bg),transparent);z-index:2}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 0%,rgba(6,8,16,.7) 30%,rgba(6,8,16,.05) 60%,transparent 100%),linear-gradient(90deg,rgba(6,8,16,.95) 0%,rgba(6,8,16,.4) 45%,transparent 70%)}
+.hero-content{position:relative;z-index:2;padding:0 3.5rem 4.5rem;max-width:560px;display:flex;flex-direction:column;gap:.7rem}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.66rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+.hero-eyebrow::before{content:"";width:20px;height:1.5px;background:var(--teal)}
+.hero-title{font-family:"Bebas Neue",sans-serif;font-size:clamp(3.2rem,7vw,5.8rem);line-height:.95;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.55)}
+.hero-meta{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+.imdb-badge{background:#f5c518;color:#000;font-size:.7rem;font-weight:900;padding:3px 8px;border-radius:4px}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.72);font-size:.67rem;padding:3px 9px;border-radius:20px}
+.hero-desc{font-size:.92rem;line-height:1.65;color:rgba(238,242,255,.72);max-width:480px}
+.hero-btns{display:flex;gap:.75rem}
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:Outfit,sans-serif;font-size:.9rem;font-weight:700;padding:.7rem 1.75rem;border-radius:var(--r);border:none;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s}
+.btn:active{transform:scale(.96)!important}
+.btn-play{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 4px 22px rgba(240,165,0,.4)}
+.btn-play:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 34px rgba(240,165,0,.55)}
+.btn-more{background:rgba(255,255,255,.11);color:var(--white);border:1px solid rgba(255,255,255,.2)}
+.btn-more:hover{background:rgba(255,255,255,.19);transform:translateY(-2px)}
+.shelf{padding:2rem 3.5rem 4rem}
+.shelf-head{display:flex;align-items:center;gap:12px;margin-bottom:1.4rem}
+.shelf-head h2{font-family:"Bebas Neue",sans-serif;font-size:1.35rem;letter-spacing:.05em}
+.shelf-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.show-grid{display:flex;gap:1.4rem;flex-wrap:wrap}
+.show-card{width:178px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.show-card:hover{transform:translateY(-7px) scale(1.03)}
+.show-poster-wrap{width:100%;aspect-ratio:2/3;border-radius:var(--r);overflow:hidden;border:2px solid transparent;background:var(--bg3);position:relative;transition:border-color .2s,box-shadow .25s}
+.show-card:hover .show-poster-wrap{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 40px rgba(240,165,0,.28)}
+.show-poster-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-hover{position:absolute;inset:0;background:rgba(6,8,16,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.show-card:hover .poster-hover{opacity:1}
+.play-orb{width:52px;height:52px;border-radius:50%;background:rgba(240,165,0,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(240,165,0,.6)}
+.play-orb svg{fill:#fff;width:19px;height:19px;margin-left:3px}
+.show-name{font-weight:700;font-size:.88rem;color:var(--white);margin-top:.5rem}
+.show-sub{font-size:.72rem;color:var(--grey);margin-top:2px}
+#pg-show{background:radial-gradient(ellipse 95% 42% at 50% 0%,rgba(32,18,72,.75),transparent 52%),var(--bg)}
+.show-banner{position:relative;height:370px;overflow:hidden;display:flex;align-items:flex-end}
+.show-banner-bg{position:absolute;inset:0;background-size:cover;background-position:center 20%;filter:brightness(.3) saturate(1.4)}
+.show-banner-grad{position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 0%,rgba(6,8,16,.3) 50%,transparent 100%),linear-gradient(90deg,rgba(6,8,16,.96) 0%,rgba(6,8,16,.3) 52%,transparent 78%)}
+.show-banner-inner{position:relative;z-index:2;padding:2.5rem 3.5rem;display:flex;gap:1.8rem;align-items:flex-end}
+.show-mini-poster{width:118px;flex-shrink:0;aspect-ratio:2/3;border-radius:var(--r);overflow:hidden;border:2px solid rgba(240,165,0,.4);box-shadow:0 16px 50px rgba(0,0,0,.7)}
+.show-mini-poster img{width:100%;height:100%;object-fit:cover}
+.show-info-h1{font-family:"Bebas Neue",sans-serif;font-size:2.6rem;letter-spacing:.04em;color:#fff}
+.stags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.stag{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:20px}
+.stag-g{background:rgba(240,165,0,.14);border:1px solid rgba(240,165,0,.38);color:var(--gold)}
+.stag-t{background:rgba(0,212,184,.09);border:1px solid rgba(0,212,184,.28);color:var(--teal)}
+.stag-n{background:var(--surface);border:1px solid var(--border);color:var(--grey)}
+.show-blurb{font-size:.85rem;line-height:1.65;color:rgba(238,242,255,.62);max-width:530px;margin-top:.65rem}
+.tabs{display:flex;padding:0 3.5rem;border-bottom:1px solid var(--border)}
+.tab-btn{padding:.75rem 1.7rem;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);background:none;border:none;cursor:pointer;position:relative;bottom:-1px;transition:color .2s}
+.tab-btn::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .22s}
+.tab-btn:hover{color:var(--white)}.tab-btn.on{color:var(--gold)}.tab-btn.on::after{transform:scaleX(1)}
+.ep-zone{padding:1.8rem 3.5rem 4rem}
+.ep-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;gap:.8rem;flex-wrap:wrap}
+.ep-count-lbl{font-size:.77rem;color:var(--grey)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.48rem .9rem;transition:border-color .2s}
+.search-box:focus-within{border-color:rgba(240,165,0,.5)}
+.search-box svg{width:14px;height:14px;flex-shrink:0}
+.search-box input{background:transparent;border:none;outline:none;color:var(--white);font-family:Outfit,sans-serif;font-size:.82rem;width:175px}
+.search-box input::placeholder{color:var(--dim)}
+/* Loading state */
+#epLoading{display:flex;align-items:center;justify-content:center;padding:4rem;flex-direction:column;gap:1rem}
+.spinner{width:36px;height:36px;border:3px solid var(--dim);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:1rem}
+.ep-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .2s,box-shadow .25s;animation:fadeUp .4s ease both}
+.ep-card:hover{transform:translateY(-5px);border-color:rgba(240,165,0,.4);box-shadow:0 14px 44px rgba(0,0,0,.45),0 0 0 1px rgba(240,165,0,.18)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ep-still{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative}
+.ep-still img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.ep-card:hover .ep-still img{transform:scale(1.04)}
+.ep-hover{position:absolute;inset:0;background:rgba(6,8,16,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.ep-card:hover .ep-hover{opacity:1}
+.ep-play-c{width:48px;height:48px;border-radius:50%;background:rgba(240,165,0,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(240,165,0,.55)}
+.ep-play-c svg{fill:#fff;width:17px;height:17px;margin-left:3px}
+.ep-num{position:absolute;top:8px;left:8px;background:rgba(6,8,16,.86);backdrop-filter:blur(8px);border:1px solid var(--border);color:var(--grey);font-size:.61rem;font-weight:700;letter-spacing:.1em;padding:2px 8px;border-radius:5px;z-index:2}
+.ep-body{padding:.82rem .95rem .95rem}
+.ep-title{font-weight:700;font-size:.9rem;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-desc-text{font-size:.72rem;color:var(--grey);line-height:1.55;margin-top:.28rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pg-player{background:var(--bg)}
+.player-topbar{display:flex;align-items:center;gap:1rem;padding:.85rem 2rem .5rem}
+.back-btn{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);color:var(--grey);font-family:Outfit,sans-serif;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 13px;border-radius:var(--r);cursor:pointer;transition:all .18s}
+.back-btn:hover{border-color:var(--gold);color:var(--gold)}
+.back-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.5}
+.crumb{font-size:.78rem;color:var(--dim)}.crumb b{color:var(--grey)}
+.vid-wrap{max-width:1140px;margin:0 auto;padding:0 1.5rem}
+.vid-shell{position:relative;background:#000;border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,.06);box-shadow:0 30px 90px rgba(0,0,0,.85);line-height:0}
+#vid{width:100%;display:block;max-height:66vh;background:#000;outline:none}
+video::cue{background:rgba(0,0,0,.82);color:#fff;font-family:Outfit,sans-serif;font-size:1.05em}
+#ctrl{position:absolute;bottom:0;left:0;right:0;padding:.5rem 1.1rem .95rem;background:linear-gradient(to top,rgba(6,8,16,.97) 0%,rgba(6,8,16,.7) 55%,transparent 100%);opacity:0;transition:opacity .28s}
+.vid-shell:hover #ctrl,.vid-shell.paused #ctrl{opacity:1}
+.prog-bar{position:relative;height:4px;cursor:pointer;margin-bottom:.6rem;border-radius:4px;background:rgba(255,255,255,.2);transition:height .15s}
+.prog-bar:hover{height:6px}
+.prog-buf{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.22);border-radius:4px;pointer-events:none}
+.prog-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:4px;pointer-events:none}
+.prog-thumb{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);transition:transform .15s;pointer-events:none;box-shadow:0 0 8px rgba(240,165,0,.7)}
+.prog-bar:hover .prog-thumb{transform:translate(-50%,-50%) scale(1)}
+.ctrl-row{display:flex;align-items:center;gap:.5rem}
+.ctrl-l{display:flex;align-items:center;gap:.4rem;flex:1}
+.ctrl-r{display:flex;align-items:center;gap:.4rem}
+.cbtn{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .1s;flex-shrink:0}
+.cbtn:hover{background:rgba(255,255,255,.11)}.cbtn:active{transform:scale(.88)}
+.cbtn svg{width:18px;height:18px}.cbtn.big{width:40px;height:40px}.cbtn.big svg{width:22px;height:22px}
+.time-lbl{font-size:.77rem;color:rgba(255,255,255,.78);font-weight:500;letter-spacing:.03em;min-width:85px}
+.vol-row{display:flex;align-items:center;gap:5px}
+.vol-sl{-webkit-appearance:none;appearance:none;width:68px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);cursor:pointer;outline:none}
+.vol-sl::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer}
+.cc-btn{background:rgba(0,212,184,.12);border:1px solid rgba(0,212,184,.3);color:var(--teal);font-size:.67rem;font-weight:700;padding:4px 9px;border-radius:5px;cursor:pointer;font-family:Outfit,sans-serif;transition:all .15s}
+.cc-btn.off{background:rgba(255,255,255,.05);border-color:var(--border);color:var(--dim)}
+
+
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+
+.p-meta{max-width:1140px;margin:1.2rem auto 0;padding:0 1.5rem;display:flex;gap:1.4rem;align-items:flex-start}
+.p-art{width:96px;flex-shrink:0;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.p-art img{width:100%;height:100%;object-fit:cover}
+.p-h{font-family:"Bebas Neue",sans-serif;font-size:1.5rem;letter-spacing:.04em;color:var(--white)}
+.p-sub{font-size:.77rem;color:var(--grey);margin-top:3px}
+.p-d{font-size:.81rem;color:rgba(238,242,255,.56);line-height:1.6;margin-top:.38rem}
+.up-next{max-width:1140px;margin:1.4rem auto 3rem;padding:0 1.5rem}
+.un-h{font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin-bottom:.85rem;display:flex;align-items:center;gap:10px}
+.un-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(0,212,184,.3),transparent)}
+.un-row{display:flex;gap:.85rem;overflow-x:auto;padding-bottom:.5rem}
+.un-row::-webkit-scrollbar{height:3px}.un-row::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.un-card{flex-shrink:0;width:196px;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.un-card:hover{transform:translateY(-4px)}
+.un-still{width:100%;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:var(--bg3);position:relative}
+.un-still img{width:100%;height:100%;object-fit:cover;display:block}
+.un-n{position:absolute;top:5px;left:5px;background:rgba(6,8,16,.88);color:var(--gold);font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:4px}
+.un-title{font-size:.77rem;font-weight:700;color:var(--white);margin-top:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.un-s2{font-size:.66rem;color:var(--teal)}
+#toast{position:fixed;bottom:1.8rem;right:1.8rem;z-index:9999;background:rgba(10,12,22,.97);border:1px solid var(--border);border-left:3px solid var(--gold);color:var(--white);padding:.72rem 1.1rem;border-radius:var(--r);font-size:.81rem;font-weight:500;backdrop-filter:blur(24px);box-shadow:0 10px 40px rgba(0,0,0,.5);transform:translateY(10px);opacity:0;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s;max-width:340px;display:flex;align-items:center;gap:8px;pointer-events:none}
+#toast.on{transform:translateY(0);opacity:1}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--dim);border-radius:3px}
+@media(max-width:700px){.hero-content,.shelf,.ep-zone,.show-banner-inner,.tabs{padding-left:1.2rem;padding-right:1.2rem}.hero-title{font-size:2.8rem}.hero-right{width:42%}.vid-wrap,.p-meta,.up-next{padding:0 .8rem}.player-topbar{padding:.7rem .8rem .4rem}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <div class="logo" onclick="goHome()">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0a500"/><stop offset="55%" stop-color="#e05c00"/><stop offset="100%" stop-color="#00d4b8"/></linearGradient></defs><circle cx="17" cy="17" r="15.5" stroke="url(#lg)" stroke-width="1.5" fill="rgba(35,18,60,.55)"/><polygon points="13,10 25.5,17 13,24" fill="url(#lg)"/></svg>
+    <span class="logo-name">SabiWatch</span>
+  </div>
+  <span class="nav-pill">Beta</span>
+</nav>
+<div id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg><span id="toastMsg"></span></div>
+
+<!-- HOME -->
+<div id="pg-home" class="pg on">
+  <div class="hero" onclick="openShow()">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-right" id="heroRight"><img id="heroImg" src="" alt="Gravity Falls"/></div>
+    <div class="hero-grad"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Featured Series</div>
+      <div class="hero-title">Gravity Falls</div>
+      <div class="hero-meta">
+        <div class="imdb-badge">&#9733; 8.9</div>
+        <div class="chips"><span class="chip">2012&ndash;2016</span><span class="chip">2 Seasons</span><span class="chip">Animation</span><span class="chip">TV-Y7</span></div>
+      </div>
+      <div class="hero-desc">Twin siblings Dipper and Mabel Pines spend the summer at their great-uncle&rsquo;s tourist trap in the mysterious town of Gravity Falls, Oregon &mdash; where nothing is what it seems.</div>
+      <div class="hero-btns">
+        <button class="btn btn-play" onclick="event.stopPropagation();openShow();setTimeout(function(){playEp(1,0)},200)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>Watch Now</button>
+        <button class="btn btn-more" onclick="event.stopPropagation();openShow()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>Episodes</button>
+      </div>
+    </div>
+  </div>
+  <div class="shelf">
+    <div class="shelf-head"><h2>All Shows</h2><div class="shelf-rule"></div></div>
+    <div class="show-grid">
+      <div class="show-card" onclick="openShow()">
+        <div class="show-poster-wrap">
+          <img id="homePoster" src="" alt="Gravity Falls"/>
+          <div class="poster-hover"><div class="play-orb"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        </div>
+        <div class="show-name">Gravity Falls</div>
+        <div class="show-sub">&#9733; 8.9 &middot; 2 Seasons &middot; 40 eps</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHOW PAGE -->
+<div id="pg-show" class="pg">
+  <div class="show-banner">
+    <div class="show-banner-bg" id="showBannerBg"></div>
+    <div class="show-banner-grad"></div>
+    <div class="show-banner-inner">
+      <div class="show-mini-poster"><img id="showMiniPoster" src="" alt="Gravity Falls"/></div>
+      <div>
+        <div class="show-info-h1">Gravity Falls</div>
+        <div class="stags"><span class="stag stag-g">&#9733; 8.9 IMDb</span><span class="stag stag-t">40 Episodes</span><span class="stag stag-n">Animation</span><span class="stag stag-n">Mystery</span><span class="stag stag-n">Comedy</span><span class="stag stag-n">2012&ndash;2016</span></div>
+        <div class="show-blurb">Armed with a supernatural journal, Dipper and Mabel Pines unravel the darkest secrets of a town where the impossible happens every day.</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn on" onclick="switchSeason(1,this)">Season 1 &middot; 20 eps</button>
+    <button class="tab-btn" onclick="switchSeason(2,this)">Season 2 &middot; 20 eps</button>
+  </div>
+  <div class="ep-zone">
+    <div class="ep-toolbar">
+      <span class="ep-count-lbl" id="epLbl">Loading...</span>
+      <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" id="epSearch" placeholder="Search episodes..." oninput="filterEps()"/></div>
+    </div>
+    <div id="epLoading"><div class="spinner"></div><span style="font-size:.8rem;color:var(--grey)">Loading episodes...</span></div>
+    <div class="ep-grid" id="epGrid" style="display:none"></div>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div id="pg-player" class="pg">
+  <div class="player-topbar">
+    <button class="back-btn" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back</button>
+    <div class="crumb">Gravity Falls &middot; <b id="crumbTxt">S1E1</b></div>
+  </div>
+  <div class="vid-wrap">
+    <div class="vid-shell" id="vidShell">
+      <video id="vid" preload="metadata" onclick="togglePlay()"></video>
+      <div id="ctrl">
+        <div class="prog-bar" id="progBar"><div class="prog-buf" id="progBuf" style="width:0%"></div><div class="prog-fill" id="progFill" style="width:0%"></div><div class="prog-thumb" id="progThumb" style="left:0%"></div></div>
+        <div class="ctrl-row">
+          <div class="ctrl-l">
+            <button class="cbtn" onclick="prevEp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15,18 9,12 15,6"/><line x1="9" y1="6" x2="9" y2="18"/></svg></button>
+            <button class="cbtn big" onclick="togglePlay()"><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></button>
+            <button class="cbtn" onclick="nextEp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/><line x1="15" y1="6" x2="15" y2="18"/></svg></button>
+            <button class="cbtn" onclick="skipTime(-10)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 11.5A8.5 8.5 0 1 1 4.2 17"/><polyline points="2.5,6.5 2.5,11.5 7.5,11.5"/><text x="8.5" y="15.5" font-size="5.5" fill="currentColor" stroke="none" font-weight="700" font-family="Arial,sans-serif">10</text></svg></button>
+            <button class="cbtn" onclick="skipTime(10)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.5 11.5A8.5 8.5 0 1 0 19.8 17"/><polyline points="21.5,6.5 21.5,11.5 16.5,11.5"/><text x="8.5" y="15.5" font-size="5.5" fill="currentColor" stroke="none" font-weight="700" font-family="Arial,sans-serif">10</text></svg></button>
+            <div class="vol-row">
+              <button class="cbtn" onclick="toggleMute()"><svg id="volIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+              <input class="vol-sl" id="volSl" type="range" min="0" max="1" step=".01" value="1" oninput="setVol(this.value)"/>
+            </div>
+            <span class="time-lbl" id="timeLbl">0:00 / 0:00</span>
+          </div>
+          <div class="ctrl-r">
+            <button class="cc-btn off" id="ccBtn" onclick="toggleCC()">CC</button>
+            <button class="cbtn" onclick="goFullscreen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-meta"><div class="p-art"><img id="pArt" src="" alt=""/></div><div><div class="p-h" id="pTitle"></div><div class="p-sub" id="pSub"></div><div class="p-d" id="pDesc"></div></div></div>
+  <div class="up-next"><div class="un-h">Up Next</div><div class="un-row" id="unRow"></div></div>
+</div>
+
+<script>
+var TMDB_KEY='8265bd1679663a7ea12ac168da84d2e8';
+var TMDB_IMG='https://image.tmdb.org/t/p/';
+var TMDB_API='https://api.themoviedb.org/3/tv/40075';
+
+var EPS={1:[
+  {e:1,t:"Tourist Trapped",d:"Dipper discovers a mysterious journal and tries to save Mabel from her zombie boyfriend."},
+  {e:2,t:"The Legend of the Gobblewonker",d:"The twins search for a sea monster to win $1000."},
+  {e:3,t:"Headhunters",d:"Mabel's wax Stan is beheaded; the twins investigate the bizarre crime."},
+  {e:4,t:"The Hand That Rocks the Mabel",d:"Li'l Gideon becomes obsessed with Mabel and unleashes his psychic powers."},
+  {e:5,t:"The Inconveniencing",d:"Dipper lies about his age to hang with Wendy at a haunted convenience store."},
+  {e:6,t:"Dipper vs. Manliness",d:"Dipper quests for manliness while Mabel tries to fix Stan's love life."},
+  {e:7,t:"Double Dipper",d:"Stan throws a party; Dipper clones himself to impress Wendy."},
+  {e:8,t:"Irrational Treasure",d:"The kids expose the town's founder as a fraud on Pioneer Day."},
+  {e:9,t:"The Time Traveler's Pig",d:"Dipper steals a time machine to fix a fair day mistake."},
+  {e:10,t:"Fight Fighters",d:"Dipper brings a video game fighter to life to battle Robbie."},
+  {e:11,t:"Little Dipper",d:"Dipper finds a shrinking crystal; Gideon steals it to capture the twins."},
+  {e:12,t:"Summerween",d:"A monster forces the twins to collect 500 candy pieces before midnight."},
+  {e:13,t:"Boss Mabel",d:"Mabel bets she can run the Shack better than Stan."},
+  {e:14,t:"Bottomless Pit!",d:"Stuck in a bottomless pit, the gang tells wild anthology tales."},
+  {e:15,t:"The Deep End",d:"Mabel befriends a mysterious merman at the Gravity Falls pool."},
+  {e:16,t:"Carpet Diem",d:"Dipper and Mabel discover a rug that swaps their bodies."},
+  {e:17,t:"Boyz Crazy",d:"Mabel's favourite boy band are clones; Dipper suspects Robbie of brainwashing Wendy."},
+  {e:18,t:"Land Before Swine",d:"A pterodactyl snatches Waddles; the family ventures into a prehistoric world."},
+  {e:19,t:"Dreamscaperers",d:"The gang enter Stan's mind to battle a demon summoned by Gideon."},
+  {e:20,t:"Gideon Rises",d:"Gideon takes over the Shack; the twins must find a way to defeat him."}
+],2:[
+  {e:1,t:"Scary-oke",d:"The Shack reopens; Dipper accidentally summons zombies."},
+  {e:2,t:"Into the Bunker",d:"Journal clues lead to the author's hidden bunker and a shapeshifter."},
+  {e:3,t:"The Golf War",d:"Mabel challenges Pacifica to a mini-golf battle that spirals out of control."},
+  {e:4,t:"Sock Opera",d:"Mabel stages a sock puppet show; Bill Cipher makes a dark deal with Dipper."},
+  {e:5,t:"Soos and the Real Girl",d:"Soos falls for a dangerously obsessive dating-sim AI named Giffany."},
+  {e:6,t:"Little Gift Shop of Horrors",d:"Stan tells three creepy anthology tales to a stranded motorist."},
+  {e:7,t:"Society of the Blind Eye",d:"A secret society erases memories of supernatural events."},
+  {e:8,t:"Blendin's Game",d:"Blendin challenges Dipper and Mabel to a deadly time-battle arena."},
+  {e:9,t:"The Love God",d:"Mabel steals a love potion from an actual Love God."},
+  {e:10,t:"Northwest Mansion Mystery",d:"Dipper and Pacifica face a vengeful ghost at the Northwest party."},
+  {e:11,t:"Not What He Seems",d:"Stan is arrested; the twins question everything about their Grunkle."},
+  {e:12,t:"A Tale of Two Stans",d:"Stan and twin brother Ford reveal their complicated shared history."},
+  {e:13,t:"Dungeons, Dungeons, & More Dungeons",d:"Dipper bonds with Ford over a board game whose characters come to life."},
+  {e:14,t:"The Stanchurian Candidate",d:"Stan runs for mayor; the twins use a mind-control tie on him."},
+  {e:15,t:"The Last Mabelcorn",d:"Mabel ventures to the unicorn realm; Dipper learns a truth about Bill."},
+  {e:16,t:"Roadside Attraction",d:"Stan scams tourist traps on a road trip; Dipper tries to get over Wendy."},
+  {e:17,t:"Dipper and Mabel vs. the Future",d:"As the twins' birthday nears, Ford and Dipper go on a dangerous mission."},
+  {e:18,t:"Weirdmageddon Part 1",d:"Bill Cipher crosses into reality, beginning his reign of chaos."},
+  {e:19,t:"Weirdmageddon 2: Escape from Reality",d:"Dipper searches for Mabel inside Bill's dream bubble."},
+  {e:20,t:"Weirdmageddon 3: Take Back the Falls",d:"The Pines family unites for a final battle against Bill Cipher."}
+]};
+
+var IMG={poster:'',backdrop:'',s1:[],s2:[]};
+var curPage='home',curSeason=1,curEpIdx=0,subUrl=null,ccOn=false;
+var imagesReady=false;
+
+function getStill(s,i){return(s===1?IMG.s1:IMG.s2)[i]||'';}
+
+// ── TMDB IMAGE FETCH ──────────────────────────────────────────────
+// TMDB API has full CORS support and image.tmdb.org has no hotlink protection
+function loadImages(){
+  var key='?api_key='+TMDB_KEY;
+  // Fetch show info, S1 and S2 in parallel
+  Promise.all([
+    fetch(TMDB_API+key).then(function(r){return r.json();}),
+    fetch(TMDB_API+'/season/1'+key).then(function(r){return r.json();}),
+    fetch(TMDB_API+'/season/2'+key).then(function(r){return r.json();})
+  ]).then(function(results){
+    var show=results[0],s1=results[1],s2=results[2];
+    if(show.poster_path)   IMG.poster   = TMDB_IMG+'w342'+show.poster_path;
+    if(show.backdrop_path) IMG.backdrop = TMDB_IMG+'original'+show.backdrop_path;
+    IMG.s1=(s1.episodes||[]).map(function(e){return e.still_path?TMDB_IMG+'w400'+e.still_path:'';});
+    IMG.s2=(s2.episodes||[]).map(function(e){return e.still_path?TMDB_IMG+'w400'+e.still_path:'';});
+    applyShowImages();
+    imagesReady=true;
+    renderEps(curSeason);
+  }).catch(function(err){
+    // API failed - render without images
+    imagesReady=true;
+    renderEps(curSeason);
+  });
+}
+
+function applyShowImages(){
+  if(IMG.backdrop){
+    document.getElementById('heroBg').style.backgroundImage="url('"+IMG.backdrop+"')";
+    document.getElementById('showBannerBg').style.backgroundImage="url('"+IMG.backdrop+"')";
+  }
+  if(IMG.poster){
+    document.getElementById('heroImg').src=IMG.poster;
+    document.getElementById('homePoster').src=IMG.poster;
+    document.getElementById('showMiniPoster').src=IMG.poster;
+  }
+}
+
+// ── AUDIO ─────────────────────────────────────────────────────────
+var AC=null;
+function beep(f,d,t){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function sndClick(){beep(880,.1);}
+function sndNav(){beep(440,.1,'triangle');setTimeout(function(){beep(660,.1,'triangle');},80);}
+function sndPlay(){[523,659,784].forEach(function(f,i){setTimeout(function(){beep(f,.12);},i*70);});}
+function sndBack(){beep(660,.06,'triangle');setTimeout(function(){beep(440,.12,'triangle');},60);}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+var toastT=null;
+function toast(msg,col){document.getElementById('toastMsg').textContent=msg;var el=document.getElementById('toast');el.style.borderLeftColor=col||'var(--gold)';el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},4000);}
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+function showPg(id){document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});document.getElementById('pg-'+id).classList.add('on');curPage=id;window.scrollTo({top:0,behavior:'smooth'});}
+function goHome(){sndBack();showPg('home');}
+function goBack(){sndBack();showPg('show');}
+function openShow(){sndNav();if(imagesReady)renderEps(curSeason);showPg('show');}
+
+// ── EPISODE GRID ──────────────────────────────────────────────────
+function renderEps(s){
+  curSeason=s;
+  var eps=EPS[s],grid=document.getElementById('epGrid'),loading=document.getElementById('epLoading');
+  document.getElementById('epLbl').textContent=eps.length+' episodes';
+  document.getElementById('epSearch').value='';
+  grid.innerHTML='';
+  loading.style.display='none';
+  grid.style.display='grid';
+  eps.forEach(function(ep,i){
+    var still=getStill(s,i);
+    var card=document.createElement('div');
+    card.className='ep-card';
+    card.dataset.q=ep.t.toLowerCase();
+    card.dataset.s=s;card.dataset.i=i;
+    card.style.animationDelay=(i*.03).toFixed(2)+'s';
+    // Only render img tag if we have a URL - no placeholders
+    var imgHtml=still?'<img src="'+still+'" loading="lazy" onerror="this.parentNode.style.background=\'var(--bg3)\'">'  :'';
+    card.innerHTML=
+      '<div class="ep-still" style="background:var(--bg3)">'+
+        imgHtml+
+        '<div class="ep-hover"><div class="ep-play-c"><svg viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>'+
+        '<div class="ep-num">S'+s+'&middot;E'+ep.e+'</div>'+
+      '</div>'+
+      '<div class="ep-body"><div class="ep-title">'+ep.t+'</div><div class="ep-desc-text">'+ep.d+'</div></div>';
+    card.onclick=(function(ss,ii){return function(){sndClick();playEp(ss,ii);};})(s,i);
+    grid.appendChild(card);
+  });
+}
+function switchSeason(s,el){sndClick();document.querySelectorAll('.tab-btn').forEach(function(t){t.classList.remove('on');});el.classList.add('on');renderEps(s);}
+function filterEps(){var q=document.getElementById('epSearch').value.toLowerCase();document.querySelectorAll('.ep-card').forEach(function(c){c.style.display=c.dataset.q.includes(q)?'':'none';});}
+
+// ── PLAYER ────────────────────────────────────────────────────────
+function playEp(s,idx){
+  sndPlay();curSeason=s;curEpIdx=idx;
+  var ep=EPS[s][idx];
+  showPg('player');
+  document.getElementById('crumbTxt').textContent='S'+s+'E'+ep.e+' \u2013 '+ep.t;
+  document.getElementById('pTitle').textContent=ep.t;
+  document.getElementById('pSub').textContent='Gravity Falls \u00b7 Season '+s+', Episode '+ep.e;
+  document.getElementById('pDesc').textContent=ep.d;
+  var pa=document.getElementById('pArt');
+  var still=getStill(s,idx);
+  if(still) pa.src=still;
+  loadVid(s,ep);loadSubs(s,ep);buildUpNext(s,idx);
+}
+function loadVid(s,ep){
+  var v=document.getElementById('vid');
+  var t=ep.t.replace(/[^a-zA-Z0-9 \-]/g,'').trim();
+  var u=t.replace(/ /g,'_');
+  var se='S'+String(s).padStart(2,'0')+'E'+String(ep.e).padStart(2,'0');
+  setStatus('loading','Looking for: '+t+'.m4v / .mp4 ...');
+  tryVid(v,[t+'.m4v',t+'.mp4',u+'.m4v',u+'.mp4',se+'_'+t+'.m4v',se+'_'+t+'.mp4',se+'.m4v',se+'.mp4'],0);
+}
+function tryVid(v,list,i){
+  if(i>=list.length){setStatus('err','File not found \u2014 drop your video onto the page.');return;}
+  v.pause();v.removeAttribute('src');v.innerHTML='';v.load();
+  var src=document.createElement('source');src.src=list[i];src.type='video/mp4';v.appendChild(src);v.load();
+  var timer=setTimeout(function(){tryVid(v,list,i+1);},1000);
+  v.oncanplaythrough=function(){clearTimeout(timer);v.oncanplaythrough=null;v.onerror=null;setStatus('ok','\u25b6 '+list[i]);v.play().catch(function(){});document.getElementById('vidShell').classList.remove('paused');};
+  v.onerror=function(){clearTimeout(timer);v.onerror=null;tryVid(v,list,i+1);};
+}
+function setStatus(st,msg){}
+
+// ── SUBTITLES via SubDL (free, no limit, no auth needed) ──────────
+async function loadSubs(s,ep){
+  var v=document.getElementById('vid');
+  v.querySelectorAll('track').forEach(function(t){t.remove();});
+  subUrl=null;ccOn=false;document.getElementById('ccBtn').classList.add('off');
+  toast('Searching subtitles...');
+  try{
+    // SubDL API - free, no auth, returns direct SRT download links
+    var url='https://api.subdl.com/api/v1/subtitles?api_key=free&imdb_id=tt1865718&season_number='+s+'&episode_number='+ep.e+'&languages=EN&subs_per_page=5';
+    var r=await fetch(url);
+    if(!r.ok) throw new Error('SubDL HTTP '+r.status);
+    var data=await r.json();
+    var subs=(data.subtitles||[]);
+    if(!subs.length) throw new Error('No subtitles found');
+    // Get the first subtitle download URL
+    var dlUrl=subs[0].url||subs[0].download_url;
+    if(!dlUrl) throw new Error('No download URL');
+    // SubDL URLs are relative - prepend base
+    if(dlUrl.startsWith('/')) dlUrl='https://dl.subdl.com'+dlUrl;
+    var srtRes=await fetch(dlUrl);
+    if(!srtRes.ok) throw new Error('Download failed');
+    var srtText=await srtRes.text();
+    var vtt=srtToVtt(srtText);
+    var blob=new Blob([vtt],{type:'text/vtt'});
+    subUrl=URL.createObjectURL(blob);
+    var track=document.createElement('track');
+    track.kind='subtitles';track.label='English';track.srclang='en';track.src=subUrl;track.default=false;
+    v.appendChild(track);
+    for(var i=0;i<v.textTracks.length;i++) v.textTracks[i].mode='hidden';
+    toast('Subtitles ready \u2014 press CC','#00d4b8');
+    document.getElementById('ccBtn').classList.remove('off');
+  }catch(e){toast('Subtitles unavailable: '+e.message,'#e05555');}
+}
+function srtToVtt(srt){return 'WEBVTT\n\n'+srt.replace(/\r\n/g,'\n').replace(/\r/g,'\n').trim().split(/\n\n+/).filter(function(b){return b.includes('-->');}).map(function(b){var lines=b.split('\n'),ti=lines.findIndex(function(l){return l.includes('-->');});if(ti<0)return'';return lines[ti].replace(/,/g,'.')+'\n'+lines.slice(ti+1).join('\n').trim();}).filter(Boolean).join('\n\n');}
+function toggleCC(){var v=document.getElementById('vid'),btn=document.getElementById('ccBtn');if(!subUrl){toast('No subtitles loaded','#e05555');return;}ccOn=!ccOn;for(var i=0;i<v.textTracks.length;i++)v.textTracks[i].mode=ccOn?'showing':'hidden';btn.textContent=ccOn?'CC ON':'CC';btn.classList.toggle('off',!ccOn);}
+
+// ── VIDEO CONTROLS ────────────────────────────────────────────────
+function getV(){return document.getElementById('vid');}
+function getShell(){return document.getElementById('vidShell');}
+function togglePlay(){var v=getV();v.paused?v.play():v.pause();}
+function skipTime(s){getV().currentTime=Math.max(0,getV().currentTime+s);}
+function prevEp(){if(curEpIdx>0)playEp(curSeason,curEpIdx-1);else if(curSeason===2)playEp(1,EPS[1].length-1);}
+function nextEp(){if(curEpIdx+1<EPS[curSeason].length)playEp(curSeason,curEpIdx+1);else if(curSeason===1)playEp(2,0);}
+function toggleMute(){var v=getV();v.muted=!v.muted;updateVol();}
+function setVol(val){var v=getV();v.volume=val;v.muted=(val==0);updateVol();}
+function updateVol(){var v=getV(),ic=document.getElementById('volIcon');ic.innerHTML=(v.muted||v.volume<.01)?'<polygon points="11,5 6,9 2,9 2,15 6,15 11,19" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2"/><line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2"/>':'<polygon points="11,5 6,9 2,9 2,15 6,15 11,19" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2"/>';}
+function goFullscreen(){document.fullscreenElement?document.exitFullscreen():getShell().requestFullscreen();}
+function fmt(s){if(isNaN(s))return'0:00';return Math.floor(s/60)+':'+(String(Math.floor(s%60)).padStart(2,'0'));}
+
+// ── UP NEXT ───────────────────────────────────────────────────────
+function buildUpNext(s,idx){var row=document.getElementById('unRow');row.innerHTML='';var n=0;for(var i=idx+1;i<EPS[s].length&&n<6;i++,n++)row.appendChild(mkUn(s,i,EPS[s][i],false));if(s===1&&n<6)for(var j=0;j<EPS[2].length&&n<6;j++,n++)row.appendChild(mkUn(2,j,EPS[2][j],true));}
+function mkUn(s,i,ep,next){var card=document.createElement('div');card.className='un-card';card.dataset.s=s;card.dataset.i=i;var still=getStill(s,i);card.innerHTML='<div class="un-still">'+(still?'<img src="'+still+'" loading="lazy" onerror="this.style.opacity=0">':'')+'<div class="un-n">'+(next?'S2&middot;':'')+'E'+ep.e+'</div></div><div class="un-title">'+ep.t+'</div>'+(next?'<div class="un-s2">Season 2</div>':'');card.onclick=(function(ss,ii){return function(){sndClick();playEp(ss,ii);};})(s,i);return card;}
+
+// ── BOOT ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',function(){
+  var v=document.getElementById('vid');
+  v.addEventListener('timeupdate',function(){if(!v.duration)return;var p=(v.currentTime/v.duration)*100;document.getElementById('progFill').style.width=p+'%';document.getElementById('progThumb').style.left=p+'%';document.getElementById('timeLbl').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);});
+  v.addEventListener('progress',function(){try{var b=v.buffered;if(b.length)document.getElementById('progBuf').style.width=(b.end(b.length-1)/v.duration*100)+'%';}catch(e){}});
+  v.addEventListener('play',function(){document.getElementById('playIcon').innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';getShell().classList.remove('paused');});
+  v.addEventListener('pause',function(){document.getElementById('playIcon').innerHTML='<polygon points="5,3 19,12 5,21"/>';getShell().classList.add('paused');});
+  v.addEventListener('ended',function(){getShell().classList.add('paused');nextEp();});
+  var pb=document.getElementById('progBar'),drag=false;
+  function seek(e){var r=pb.getBoundingClientRect();v.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(v.duration||0);}
+  pb.addEventListener('mousedown',function(e){drag=true;seek(e);});
+  document.addEventListener('mousemove',function(e){if(drag)seek(e);});
+  document.addEventListener('mouseup',function(){drag=false;});
+  document.addEventListener('keydown',function(e){if(document.activeElement.tagName==='INPUT')return;if(e.code==='Space'&&curPage==='player'){e.preventDefault();togglePlay();}if(e.code==='ArrowLeft'&&curPage==='player'){e.preventDefault();skipTime(-10);}if(e.code==='ArrowRight'&&curPage==='player'){e.preventDefault();skipTime(10);}if(e.code==='Escape'&&curPage==='player')goBack();});
+  document.addEventListener('dragover',function(e){e.preventDefault();});
+  document.addEventListener('drop',function(e){e.preventDefault();if(curPage!=='player')return;var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f||!f.type.startsWith('video/'))return;v.src=URL.createObjectURL(f);v.load();v.play().catch(function(){});setStatus('ok',f.name);sndPlay();});
+  // Load images first, then render grid only once images are ready
+  loadImages();
+});
+</script>
+</body>
+</html>
